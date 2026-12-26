@@ -1,0 +1,210 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;text-align:center;margin:0;color:#fff;background:radial-gradient(circle at 50% 30%,#0b5a5e,#02181d 75%);min-height:100vh}
+.wood{background:linear-gradient(#8a4b1f,#4d2208);border-bottom:4px solid #f5b921;padding:12px;position:relative;min-height:82px}
+.avatar{width:58px;height:58px;border-radius:50%;border:3px solid gold;background:#234;font-size:34px;line-height:54px;position:absolute;left:14px;top:8px}
+.gear{position:absolute;right:18px;top:0;background:linear-gradient(#e00,#900);padding:14px 10px 18px;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);font-size:24px;cursor:pointer}
+.kings{font-size:110px;line-height:1;margin-top:35px;text-shadow:3px 3px 0 #555,6px 8px 10px #000}
+.gold{color:#f2b63c;margin-left:-35px}.silver{color:#ddd}
+.btn{display:block;width:86%;max-width:420px;margin:14px auto;padding:17px;border:none;border-radius:12px;color:#fff;font-size:21px;font-weight:bold;box-shadow:0 5px 0 #0008,inset 0 2px 2px #fff8;text-align:left}
+.green{background:linear-gradient(#69e83a,#239b08)}.blue{background:linear-gradient(#19c8e8,#0876a8)}
+.locked{background:linear-gradient(#555,#222)!important;opacity:.65}
+#game,#levels,#settings,#victory{display:none}
+.back{font-size:42px;color:#f5b921;text-align:left;margin:8px 18px;cursor:pointer;text-shadow:2px 2px 2px #000}
+#board{display:grid;grid-template-columns:repeat(8,12vw);width:96vw;max-width:520px;margin:5px auto;border:7px solid #5d2d0e;box-shadow:0 15px 30px #000}
+.board3d{transform:perspective(750px) rotateX(14deg);margin-top:18px!important;box-shadow:0 30px 35px #000!important}
+.sq{height:12vw;max-height:65px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:visible}
+.l{background:linear-gradient(145deg,#fff3d6,#e8d3a8)}.d{background:linear-gradient(145deg,#2b2b30,#050506)}
+.sel{outline:4px solid #f5b921;outline-offset:-4px}.hintSq{outline:4px solid #3f3;outline-offset:-4px}
+.dot{position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(0,200,0,.65);border:2px solid #fff;z-index:3}
+.coord{position:absolute;left:2px;top:1px;font-size:10px;color:#888;z-index:3}
+.pieceImg{width:108%;height:118%;object-fit:contain;filter:contrast(1.15) saturate(1.2) drop-shadow(0 12px 5px rgba(0,0,0,.65));transform:translateY(-10%) scale(1.12);pointer-events:none;z-index:2;position:relative}
+.flat{transform:none;width:94%;height:94%;filter:drop-shadow(2px 3px 2px rgba(0,0,0,.5))}
+.shadow{position:absolute;bottom:3%;left:15%;width:70%;height:20%;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.7),transparent 70%);z-index:0}
+.canMove{filter:drop-shadow(0 0 8px #0f0)!important}
+.controls{display:flex;justify-content:space-around;max-width:520px;margin:28px auto 90px}
+.controls button{width:68px;height:68px;border-radius:50%;border:3px solid #f5b921;background:radial-gradient(circle at 35% 30%,#a85a24,#4d2208);color:#f5b921;font-size:30px;box-shadow:0 5px 10px #000}
+.controls span{display:block;font-size:13px;font-weight:bold;margin-top:7px}
+#musicBtn{position:fixed;right:15px;bottom:15px;width:60px;height:60px;border-radius:50%;border:3px solid #f5b921;background:#4d2208;color:#fff;font-size:26px;z-index:99}
+#extra{position:fixed;left:15px;bottom:15px;background:#4d2208;border:3px solid #f5b921;border-radius:25px;padding:12px 16px;font-weight:bold;z-index:99}
+.panel{width:94%;max-width:560px;margin:10px auto;background:linear-gradient(#7a3d16,#4d2208);border:4px solid #f5b921;border-radius:14px;padding:8px 16px;text-align:left}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:2px solid #0006;font-weight:bold}
+.row:last-child{border:none}.choice{display:flex;gap:10px}
+.choice button{width:92px;padding:8px;border-radius:10px;border:3px solid #0006;background:#5d2d0e;color:#f5b921;font-size:38px}
+.choice button.on{border-color:#f5b921;background:#a85a24}.choice small{display:block;font-size:14px}
+.toggle{width:92px;height:44px;border-radius:25px;border:none;background:#3a1c08;position:relative;flex:none;box-shadow:inset 0 3px 6px #000}
+.toggle i{position:absolute;top:3px;left:4px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe27a,#d98a00);font-style:normal;line-height:38px}
+.toggle.on{background:linear-gradient(#69e83a,#239b08)}.toggle.on i{left:50px}
+.setBtn{width:58%;padding:15px;border:none;border-radius:10px;color:#fff;font-size:19px;font-weight:bold;background:linear-gradient(#69e83a,#239b08);box-shadow:0 4px 0 #0008}
+#victory{padding-top:60px}
+#victory h1{font-size:52px;color:#f5b921;text-shadow:3px 3px 0 #000;margin:10px}
+.trophy{font-size:120px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+</head><body>
+<div id="menu">
+<div class="wood"><div class="avatar">♟</div><div class="gear" onclick="openSettings()">⚙️</div><b style="color:#f5b921">CHESS</b><br><b>MASTER</b></div>
+<div class="kings"><span class="silver">♚</span><span class="gold">♛</span></div>
+<h2>CHOOSE YOUR MODE</h2>
+<button class="btn green" onclick="showLevels()">🤖 PLAY VS COMPUTER</button>
+<button class="btn blue" onclick="start('2p')">👥 2 PLAYERS</button>
+<button class="btn blue" onclick="alert('Puzzles coming soon!')">🧩 PUZZLES</button>
+<button class="btn blue" onclick="alert('Knights jump in an L shape!')">🎓 LEARN CHESS</button>
+</div>
+<div id="levels">
+<div class="back" onclick="back()">◀</div>
+<div class="kings"><span class="silver">♚</span><span class="gold">♛</span></div><h2>CHOOSE LEVEL</h2>
+<div id="levelBtns"></div>
+</div>
+<div id="victory">
+<div class="trophy">🏆</div>
+<h1>VICTORY!</h1>
+<p id="victoryText" style="font-size:20px;font-weight:bold"></p>
+<button class="btn green" style="text-align:center" onclick="back()">🏠 BACK TO MENU</button>
+<button class="btn blue" style="text-align:center" onclick="showLevels()">▶ NEXT LEVEL</button>
+</div>
+<div id="settings">
+<div class="wood"><div class="avatar">♟</div><div class="gear">⚙️</div></div>
+<div class="back" onclick="closeSettings()">◀ <span style="font-size:22px;color:#fff;vertical-align:middle;margin-left:25%">SETTINGS</span></div>
+<div class="panel">
+<div class="row"><span>Play with</span><div class="choice">
+<button id="btn3d" class="on" onclick="set3D(true)">♟<small>3D</small></button>
+<button id="btn2d" onclick="set3D(false)">♟<small>2D</small></button></div></div>
+<div class="row"><span>Highlight available moves for the selected piece</span>
+<button class="toggle on" onclick="toggleSet('moves',this)"><i>♛</i></button></div>
+<div class="row"><span>Highlight pieces with available moves</span>
+<button class="toggle" onclick="toggleSet('pieces',this)"><i>♛</i></button></div>
+<div class="row"><span>Sounds</span>
+<button class="toggle on" onclick="toggleSet('sounds',this)"><i>♛</i></button></div>
+<div class="row"><span>Language</span><button class="setBtn" id="langBtn" onclick="changeLang()">English</button></div>
+<div class="row"><span>Remove ads</span><button class="setBtn" onclick="alert('No ads in your game, you made it!')">€ 3,49</button></div>
+<div class="row"><span>Reset statistics</span><button class="setBtn" onclick="extraWins=0;seconds=0;unlocked=0;saveUnlocked();updateExtra();alert('Statistics and levels reset!')">Reset</button></div>
+<div class="row"><span>Privacy Options</span><button class="setBtn" onclick="alert('Your game, your rules.')">Edit</button></div>
+</div><p>v3.0.0 &nbsp;&nbsp; ID:142532972</p>
+</div>
+<div id="game">
+<div class="wood"><div class="avatar">♟</div><div class="gear" onclick="openSettings()">⚙️</div>
+<b id="lvlTop" style="color:#f5b921">LEVEL 1</b><br><b id="title">BRONZE</b></div>
+<div class="back" onclick="back()">◀</div>
+<p id="status">White to move</p><div id="board"></div>
+<div class="controls">
+<div><button onclick="reset()">↻</button><span>RESTART</span></div>
+<div><button onclick="changePieces()">♜</button><span>PIECES</span></div>
+<div><button onclick="undo()">↩</button><span>UNDO</span></div>
+<div><button onclick="hint()">💡</button><span>HINT</span></div>
+</div></div>
+<div id="extra">⏱ 0:00 | 🏆 Wins: 0</div>
+<button id="musicBtn" onclick="toggleMusic()">🔇</button>
+<script>
+let game=new Chess(),selected=null,mode='2p',hintFrom=null,hintTo=null,style=0,prevScreen='menu';
+let set={is3D:true,moves:true,pieces:false,sounds:true};
+let unlocked=0;
+try{unlocked=parseInt(localStorage.getItem('chessUnlocked')||'0');}catch(e){}
+function saveUnlocked(){try{localStorage.setItem('chessUnlocked',unlocked);}catch(e){}}
+const vals={p:1,n:3,b:3,r:5,q:9,k:100};
+const imgs={wp:'https://upload.wikimedia.org/wikipedia/commons/4/45/Chess_plt45.svg',wn:'https://upload.wikimedia.org/wikipedia/commons/7/70/Chess_nlt45.svg',wb:'https://upload.wikimedia.org/wikipedia/commons/b/b1/Chess_blt45.svg',wr:'https://upload.wikimedia.org/wikipedia/commons/7/72/Chess_rlt45.svg',wq:'https://upload.wikimedia.org/wikipedia/commons/1/15/Chess_qlt45.svg',wk:'https://upload.wikimedia.org/wikipedia/commons/4/42/Chess_klt45.svg',bp:'https://upload.wikimedia.org/wikipedia/commons/c/c7/Chess_pdt45.svg',bn:'https://upload.wikimedia.org/wikipedia/commons/e/ef/Chess_ndt45.svg',bb:'https://upload.wikimedia.org/wikipedia/commons/9/98/Chess_bdt45.svg',br:'https://upload.wikimedia.org/wikipedia/commons/f/ff/Chess_rdt45.svg',bq:'https://upload.wikimedia.org/wikipedia/commons/4/47/Chess_qdt45.svg',bk:'https://upload.wikimedia.org/wikipedia/commons/f/f0/Chess_kdt45.svg'};
+const names=['BRONZE','SILVER','GOLD','DIAMOND','MASTER'];
+const icons=['🥉','🥈','🥇','💎','👑'];
+let musicOn=false,musicTimer=null,audioCtx=null,note=0,seconds=0,extraWins=0,countedWin=false;
+const melody=[220,220,261,220,329,220,196,220,220,220,261,220,392,329,261,196];
+setInterval(()=>{seconds++;updateExtra();},1000);
+function updateExtra(){let m=Math.floor(seconds/60),s=seconds%60;
+extra.textContent='⏱ '+m+':'+String(s).padStart(2,'0')+' | 🏆 Wins: '+extraWins;}
+function confetti(){for(let i=0;i<60;i++){let c=document.createElement('div');
+c.textContent=['♟','♞','♛','⭐'][i%4];
+c.style.cssText='position:fixed;top:-40px;z-index:999;font-size:28px;transition:2s';
+c.style.left=Math.random()*100+'vw';c.style.color=['gold','lime','cyan','red'][i%4];
+document.body.appendChild(c);
+setTimeout(()=>{c.style.top='110vh';c.style.transform='rotate(720deg)';},50);
+setTimeout(()=>c.remove(),2200);}}
+function checkWin(){
+if(countedWin||mode=='2p')return;
+if(game.in_checkmate()&&game.turn()=='b'){
+countedWin=true;extraWins++;confetti();updateExtra();
+let next='';
+if(mode<4){if(unlocked<mode+1){unlocked=mode+1;saveUnlocked();}
+next=names[mode+1]+' is now unlocked! 🔓';}
+else next='You beat MASTER! You are the Chess Master! 👑';
+victoryText.textContent='You beat '+names[mode]+'! '+next;
+setTimeout(()=>{document.getElementById('game').style.display='none';
+victory.style.display='block';sound(1000);},900);
+}}
+function playNote(){let o=audioCtx.createOscillator(),g=audioCtx.createGain();
+o.type='triangle';o.frequency.value=melody[note%melody.length];note++;
+o.connect(g);g.connect(audioCtx.destination);g.gain.setValueAtTime(.12,audioCtx.currentTime);
+g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.25);o.start();o.stop(audioCtx.currentTime+.25);}
+function toggleMusic(){if(!set.sounds){alert('Turn Sounds on in Settings first');return;}
+if(!audioCtx)audioCtx=new(window.AudioContext||webkitAudioContext)();
+musicOn=!musicOn;musicBtn.textContent=musicOn?'🔊':'🔇';
+if(musicOn){playNote();musicTimer=setInterval(playNote,210);}else clearInterval(musicTimer);}
+function hideAll(){menu.style.display='none';levels.style.display='none';
+document.getElementById('game').style.display='none';settings.style.display='none';victory.style.display='none';}
+function openSettings(){prevScreen=document.getElementById('game').style.display=='block'?'game':'menu';
+hideAll();settings.style.display='block';sound(700);}
+function closeSettings(){settings.style.display='none';document.getElementById(prevScreen).style.display='block';draw();}
+function set3D(v){set.is3D=v;btn3d.classList.toggle('on',v);btn2d.classList.toggle('on',!v);sound(750);draw();}
+function toggleSet(k,el){set[k]=!set[k];el.classList.toggle('on',set[k]);
+if(k=='sounds'&&!set.sounds&&musicOn)toggleMusic();sound(750);}
+function changeLang(){langBtn.textContent=langBtn.textContent=='English'?'isiZulu':'English';}
+function showLevels(){hideAll();levels.style.display='block';drawLevels();sound(700);}
+function drawLevels(){levelBtns.innerHTML='';
+names.forEach((n,i)=>{let b=document.createElement('button');
+let isLocked=i>unlocked;
+b.className='btn '+(i==0?'green':'blue')+(isLocked?' locked':'');
+b.textContent=(isLocked?'🔒 ':icons[i]+' ')+n+(isLocked?' - LOCKED':'');
+b.onclick=()=>{if(isLocked){alert('🔒 Beat '+names[i-1]+' first to unlock '+n+'!');sound(200);}
+else start(i);};
+levelBtns.appendChild(b);});}
+function back(){hideAll();menu.style.display='block';}
+function start(m){if(m!='2p'&&m>unlocked)return;
+mode=m;hideAll();document.getElementById('game').style.display='block';
+title.textContent=m=='2p'?'2 PLAYERS':names[m];
+lvlTop.textContent=m=='2p'?'VS FRIEND':'LEVEL '+(m+1);reset();sound(800);}
+function sound(f){if(!set.sounds)return;
+let a=new(window.AudioContext||webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();
+o.frequency.value=f;o.connect(g);g.connect(a.destination);o.start();
+g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.2);o.stop(a.currentTime+.2);}
+function draw(){let b=document.getElementById('board');b.innerHTML='';b.classList.toggle('board3d',set.is3D);
+let legal=selected&&set.moves?game.moves({square:selected,verbose:true}).map(m=>m.to):[];
+let canMove=set.pieces?[...new Set(game.moves({verbose:true}).map(m=>m.from))]:[];
+game.board().forEach((row,r)=>row.forEach((p,c)=>{
+let d=document.createElement('div');d.className='sq '+((r+c)%2?'d':'l');
+let sq='abcdefgh'[c]+(8-r);
+if(sq==selected)d.classList.add('sel');
+if(sq==hintFrom||sq==hintTo)d.classList.add('hintSq');
+if(c==0)d.innerHTML='<span class="coord">'+(8-r)+'</span>';
+if(r==7)d.innerHTML+='<span class="coord" style="left:auto;right:2px;top:auto;bottom:1px">'+'abcdefgh'[c]+'</span>';
+if(legal.includes(sq))d.innerHTML+='<span class="dot"></span>';
+if(p){if(set.is3D){let sh=document.createElement('span');sh.className='shadow';d.appendChild(sh);}
+let s=document.createElement('img');
+s.className='pieceImg'+(set.is3D?'':' flat');
+if(canMove.includes(sq)&&p.color==game.turn())s.classList.add('canMove');
+if(style==1)s.style.filter='sepia(1) saturate(3) drop-shadow(0 12px 5px rgba(0,0,0,.65))';
+if(style==2)s.style.filter='hue-rotate(180deg) drop-shadow(0 12px 5px rgba(0,0,0,.65))';
+s.src=imgs[p.color+p.type];d.appendChild(s);}
+d.onclick=()=>click(sq);b.appendChild(d);}));
+status.textContent=game.game_over()?(game.in_checkmate()?'Checkmate! '+(game.turn()=='w'?'Black':'White')+' wins':'Draw'):
+(game.turn()=='w'?'White':'Black')+' to move'+(game.in_check()?' - Check!':'');
+checkWin();}
+function click(sq){if(mode!='2p'&&game.turn()=='b')return;hintFrom=hintTo=null;
+if(selected){let m=game.move({from:selected,to:sq,promotion:'q'});
+if(m){sound(m.captured?200:600);selected=null;draw();
+if(mode!='2p'&&!game.game_over())setTimeout(ai,400);return;}}
+let p=game.get(sq);selected=(p&&p.color==game.turn())?sq:null;draw();}
+function score(m){return m.captured?vals[m.captured]*10-vals[m.piece]:Math.random();}
+function hint(){let moves=game.moves({verbose:true});moves.sort((a,b)=>score(b)-score(a));
+let m=moves[0];if(m){hintFrom=m.from;hintTo=m.to;sound(900);draw();}}
+function undo(){game.undo();if(mode!='2p')game.undo();selected=null;countedWin=false;sound(300);draw();}
+function changePieces(){style=(style+1)%3;sound(750);draw();}
+function ai(){let moves=game.moves({verbose:true});moves.sort((a,b)=>score(b)-score(a));let pick;
+if(mode==0)pick=moves[Math.floor(Math.random()*moves.length)];
+else if(mode==1)pick=moves[Math.floor(Math.random()*Math.min(5,moves.length))];
+else if(mode==2)pick=moves[0];
+else{let best=-999;for(let m of moves.slice(0,mode==4?moves.length:8)){game.move(m);
+let reply=game.moves({verbose:true}).sort((a,b)=>score(b)-score(a))[0];
+let s=score(m)-(reply?score(reply):0)+(game.in_checkmate()?999:0);game.undo();
+if(s>best){best=s;pick=m;}}}
+let m=game.move(pick);sound(m&&m.captured?200:500);draw();}
+function reset(){game=new Chess();selected=null;hintFrom=hintTo=null;countedWin=false;draw();}
+draw();updateExtra();
+</script></body></html>
